@@ -1,0 +1,6 @@
+const enc = new TextEncoder();
+function b64u(bytes){return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function sign(value,secret){const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);return b64u(await crypto.subtle.sign('HMAC',key,enc.encode(value)))}
+export async function makeToken(env){const payload=b64u(enc.encode(JSON.stringify({exp:Date.now()+8*60*60*1000,nonce:crypto.randomUUID()})));return payload+'.'+await sign(payload,env.SESSION_SECRET)}
+export async function authorized(request,env){const cookie=request.headers.get('Cookie')||'';const token=(cookie.match(/(?:^|;\s*)neyy_admin=([^;]+)/)||[])[1];if(!token||!env.SESSION_SECRET)return false;const [payload,sig]=token.split('.');if(!payload||!sig)return false;const expected=await sign(payload,env.SESSION_SECRET);if(sig.length!==expected.length)return false;let diff=0;for(let i=0;i<sig.length;i++)diff|=sig.charCodeAt(i)^expected.charCodeAt(i);if(diff)return false;try{return JSON.parse(atob(payload.replace(/-/g,'+').replace(/_/g,'/'))).exp>Date.now()}catch{return false}}
+export const unauthorized=()=>Response.json({error:'Connexion requise.'},{status:401});
