@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f6f1">
+<title>NEYY LUXE — Catalogue professionnel</title>
+<style>
+:root{--ink:#25231f;--muted:#827d73;--cream:#f8f6f1;--paper:#fffefa;--line:#e8e2d7;--wine:#650100;--soft:#f0e9df}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}header{position:sticky;top:0;z-index:5;background:#fffefaee;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.topnote{text-align:center;background:var(--wine);color:#fff;padding:7px 12px;font-size:11px;letter-spacing:.04em}
+.nav{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;max-width:1180px;margin:auto}
+.brand{font-family:Georgia,serif;font-size:27px;letter-spacing:.12em;color:var(--wine);text-align:center}.brand small{display:block;font:9px/1.5 sans-serif;letter-spacing:.22em;color:var(--muted)}
+.iconbtn{border:0;background:none;font-size:23px;color:var(--ink);padding:8px;position:relative}.carticon svg{width:25px;height:25px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.count{position:absolute;right:0;top:0;background:var(--wine);color:white;border-radius:20px;font-size:10px;padding:2px 6px}
+nav{display:flex;gap:26px;justify-content:center;padding:0 12px 14px;overflow:auto;white-space:nowrap}nav button{border:0;background:none;color:var(--ink);font-size:13px}
+main{max-width:1180px;margin:auto;padding:0 18px 60px}.intro{padding:42px 4px 26px}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}.intro h1{font:42px/1.08 Georgia,serif;font-weight:400;margin:12px 0}.intro p{max-width:580px;color:var(--muted);font-size:16px}
+.tools{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px}.search{width:100%;border:1px solid var(--line);border-radius:30px;padding:14px 18px;background:white}.chips{display:flex;gap:8px;overflow:auto}.chip{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:30px;padding:10px 15px;color:#625d54}.chip.active{background:var(--ink);color:white;border-color:var(--ink)}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;margin:30px 0 15px}.sectionhead h2{font:26px Georgia,serif;font-weight:400;margin:0}.subtle{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.product{background:var(--paper);border:1px solid var(--line);border-radius:15px;overflow:hidden;min-width:0}.photo{height:190px;background:#f0ece4;display:flex;align-items:center;justify-content:center;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.placeholder{color:#aaa18f;font:12px Georgia,serif;letter-spacing:.08em}.pbody{padding:13px}.pname{font-weight:600;margin:0 0 5px}.desc{font-size:13px;color:var(--muted);min-height:36px}.price{font-weight:650;margin:10px 0}.btn{border:0;border-radius:9px;padding:12px 14px;background:var(--ink);color:white;width:100%;font-weight:600}.btn.wine{background:var(--wine)}.btn.light{background:var(--soft);color:var(--ink)}.empty{padding:45px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:15px;background:#fffefa}
+footer{text-align:center;padding:35px 18px;border-top:1px solid var(--line);color:var(--muted);background:#fffefa}
+.overlay{position:fixed;inset:0;background:#17130f66;z-index:10;display:none;justify-content:flex-end}.overlay.show{display:flex}.drawer{background:var(--paper);width:min(100%,520px);height:100%;overflow:auto;padding:22px}.drawerhead{display:flex;justify-content:space-between;align-items:center}.drawer h2{font:30px Georgia,serif;font-weight:400;margin:0}.close{border:0;background:none;font-size:25px}.cartrow{display:grid;grid-template-columns:65px 1fr auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.thumb{width:65px;height:65px;object-fit:cover;background:var(--soft);border-radius:8px}.qty{display:flex;align-items:center;gap:8px}.qty button{border:1px solid var(--line);background:white;border-radius:6px;padding:3px 9px}.field{display:grid;gap:6px;margin:14px 0}.field label{font-size:13px;font-weight:600}.field input,.field textarea,.field select{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:white}.hint{font-size:11px;color:var(--muted)}.summary{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}.rowline{display:flex;justify-content:space-between;margin:8px 0}.notice{background:var(--soft);padding:12px;border-radius:9px;font-size:12px;color:#655e54;margin:12px 0}
+.admin{display:none;max-width:900px;margin:0 auto;padding:24px 18px 70px}.admin.show{display:block}.store.hide{display:none}.adminhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.admin h1{font:32px Georgia,serif;font-weight:400}.panel{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:17px;margin:15px 0}.panel h2{font:23px Georgia,serif;font-weight:400;margin:0 0 12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.wide{grid-column:1/-1}.adminlist{display:grid;gap:9px}.adminitem{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.adminitem img{width:55px;height:55px;object-fit:cover;border-radius:8px;background:var(--soft)}.adminitem .grow{flex:1}.smallbtn{border:1px solid var(--line);background:white;border-radius:8px;padding:8px 10px}.danger{color:#9b2424}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.photo{height:245px}.intro{padding:65px 4px 35px}.intro h1{font-size:54px}.tools{padding:16px}.admin{padding-top:38px}}
+@media(max-width:390px){.photo{height:155px}.pbody{padding:10px}.intro h1{font-size:35px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="topnote">DE TON PREMIER PRODUIT, À TON PROCHAIN PROJET.</div>
+ <div class="nav">
+  <button class="iconbtn" aria-label="Menu" onclick="toggleAdmin()">☰</button>
+  <div class="brand">NEYY LUXE<small>DISTRIBUTION BEAUTÉ & PARFUMS</small></div>
+  <button class="iconbtn carticon" aria-label="Ma demande" onclick="openCart()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><path d="M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg><span class="count" id="cartCount">0</span></button>
+ </div>
+ <nav id="categoryNav">
+  <button onclick="setCategory('Tout le catalogue')">Tout le catalogue</button>
+  <button onclick="setCategory('Packs')">Packs</button>
+  <button onclick="setCategory('Maquillage')">Maquillage</button>
+  <button onclick="setCategory('Parfum')">Parfum</button>
+  <button onclick="setCategory('Accessoires')">Accessoires</button>
+  <button onclick="setCategory('Crème main et corps')">Crème main et corps</button>
+  <button onclick="setCategory('Bijoux')">Bijoux</button>
+ </nav>
+</header>
+<div class="store" id="store">
+ <main>
+  <section class="intro"><div class="eyebrow">De ton premier produit, à ton prochain projet.</div><h1>Catalogue de produits en gros</h1><p>L’entrepreneuriat commence ici. Sélectionnez, envoyez votre demande, recevez un devis personnalisé.</p></section>
+  <section class="tools">
+   <input class="search" id="search" placeholder="⌕  Rechercher un produit, une marque..." oninput="renderProducts()">
+   <div class="chips"><button class="chip" id="available" onclick="toggleAvailable()">Disponible seulement</button><button class="chip" id="favorites" onclick="toggleFavorites()">Nos préférés</button></div>
+   <div class="chips" id="chips"></div>
+  </section>
+  <div class="sectionhead"><h2 id="listingTitle">Tout le catalogue</h2><span class="subtle" id="productCount"></span></div>
+  <section class="grid" id="products"></section>
+ </main>
+ <footer><div class="brand">NEYY LUXE</div><p>Devis personnalisé · Conditions adaptées aux particuliers et aux professionnels</p><span class="hint">Les frais de livraison et remises éventuelles sont précisés dans votre devis.</span></footer>
+</div>
+<section class="admin" id="admin">
+ <div class="adminhead"><div><div class="eyebrow">Espace de gestion · aperçu de construction</div><h1>Administration NEYY LUXE</h1></div><button class="smallbtn" onclick="toggleAdmin()">← Voir la boutique</button></div>
+ <div class="notice">Cette première version sert à préparer le catalogue sur cet appareil. La connexion sécurisée et la synchronisation en ligne seront installées avant toute utilisation réelle avec des clients.</div>
+ <div class="panel">
+  <h2 id="formTitle">Ajouter un produit</h2>
+  <form id="productForm">
+   <div class="formgrid">
+    <div class="field"><label>Nom du produit *</label><input id="pname" required placeholder="Ex. Rouge à lèvres"></div>
+    <div class="field"><label>Catégorie *</label><select id="pcat"><option>Maquillage</option><option>Parfum</option><option>Accessoires</option><option>Crème main et corps</option><option>Bijoux</option><option>Packs</option></select></div>
+    <div class="field"><label>Prix indicatif (€) *</label><input id="pprice" type="number" min="0" step=".01" required placeholder="0,00"></div>
+    <div class="field"><label>Stock disponible</label><input id="pstock" type="number" min="0" step="1" value="0"></div>
+    <div class="field wide"><label>Description</label><textarea id="pdesc" rows="3" placeholder="Description du produit"></textarea></div>
+    <div class="field wide"><label>Photo du produit</label><input id="pimage" type="file" accept="image/*"><span class="hint">Choisis une photo depuis ton iPad. Image enregistrée uniquement dans ce navigateur pour cette version de test.</span></div>
+    <div class="field"><label><input id="pavailable" type="checkbox" checked style="width:auto"> Disponible</label></div>
+    <div class="field"><label><input id="pfavorite" type="checkbox" style="width:auto"> Nos préférés</label></div>
+   </div>
+   <button class="btn wine" type="submit">Enregistrer le produit</button>
+   <button class="btn light" type="button" id="cancelEdit" onclick="resetForm()" style="display:none;margin-top:8px">Annuler la modification</button>
+  </form>
+ </div>
+ <div class="panel"><h2>Mes produits</h2><div class="adminlist" id="adminProducts"></div></div>
+</section>
+<div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()"><aside class="drawer">
+ <div class="drawerhead"><h2>Ma demande</h2><button class="close" onclick="closeCart()">×</button></div>
+ <p><strong>Vous commandez en tant que :</strong></p><div class="field"><select id="customerType" onchange="updateMinimum()"><option value="professional">Professionnel — minimum 100 € d’achat</option><option value="individual">Particulier — minimum 12 articles</option></select></div><p><strong>Choisissez par où vous souhaitez recevoir votre devis.</strong></p><p class="hint">Nous vous répondons sous 24 heures.</p>
+ <div id="cartItems"></div>
+ <form id="quoteForm">
+  <div class="field"><label for="firstname">Votre prénom *</label><input id="firstname" required placeholder="Votre prénom"></div>
+  <div class="field"><label for="snap">Votre pseudo Snapchat</label><input id="snap" placeholder="@votre-pseudo"><span class="hint">Réponse en message privé, souvent dans la journée.</span></div>
+  <div class="field"><label for="message">Un mot pour nous (facultatif)</label><textarea id="message" rows="3" placeholder="Votre message..."></textarea></div>
+  <div class="summary"><div class="rowline"><strong>Nombre d'articles</strong><strong id="cartQty">0</strong></div><div class="rowline"><strong>Montant indicatif</strong><strong id="cartTotal">0,00 €</strong></div><div class="notice">La livraison et les remises éventuelles sont précisées dans votre devis.</div><div class="notice" id="minimumNotice">Commande minimum : 100 €.</div>
+   <button class="btn wine" type="submit">Envoyer ma demande</button><button class="btn light" type="button" onclick="closeCart()" style="margin-top:8px">Revenir à ma sélection</button>
+  </div>
+ </form>
+</aside></div>
+<script>
+const KEY='neyyluxe_products_v1';
+let products=JSON.parse(localStorage.getItem(KEY)||'[]'), cart={}, category='Tout le catalogue',onlyAvailable=false,onlyFavorites=false,editing=null;
+const money=n=>Number(n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+function save(){localStorage.setItem(KEY,JSON.stringify(products))}
+function setCategory(c){category=c;document.getElementById('listingTitle').textContent=c;renderProducts()}
+function toggleAvailable(){onlyAvailable=!onlyAvailable;document.getElementById('available').classList.toggle('active',onlyAvailable);renderProducts()}
+function toggleFavorites(){onlyFavorites=!onlyFavorites;document.getElementById('favorites').classList.toggle('active',onlyFavorites);renderProducts()}
+function renderProducts(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const list=products.filter(p=>(category==='Tout le catalogue'||p.cat===category)&&(!onlyAvailable||p.available)&&(!onlyFavorites||p.favorite)&&(`${p.name} ${p.desc} ${p.cat}`).toLowerCase().includes(q));
+ document.getElementById('productCount').textContent=list.length+' produit(s)';
+ document.getElementById('products').innerHTML=list.length?list.map(p=>`<article class="product"><div class="photo">${p.image?`<img src="${p.image}" alt="">`:'<span class="placeholder">PHOTO PRODUIT</span>'}</div><div class="pbody"><p class="pname">${esc(p.name)}</p><div class="desc">${esc(p.desc||p.cat)}</div><div class="subtle">${p.available?'Disponible':'Indisponible'}${p.stock>0?' · '+p.stock+' en stock':''}</div><div class="price">${money(p.price)}</div><button class="btn" ${!p.available?'disabled':''} onclick="addToCart('${p.id}')">＋ Ajouter à ma demande</button></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">Aucun produit pour le moment.<br>Les produits que tu ajouteras dans ton administration apparaîtront ici.</div>';
+}
+function renderAdmin(){document.getElementById('adminProducts').innerHTML=products.length?products.map(p=>`<div class="adminitem">${p.image?`<img src="${p.image}">`:'<div class="thumb"></div>'}<div class="grow"><strong>${esc(p.name)}</strong><div class="hint">${esc(p.cat)} · ${money(p.price)} · Stock : ${p.stock||0}</div></div><button class="smallbtn" onclick="editProduct('${p.id}')">Modifier</button><button class="smallbtn danger" onclick="deleteProduct('${p.id}')">Supprimer</button></div>`).join(''):'<p class="subtle">Aucun produit ajouté pour le moment.</p>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addToCart(id){cart[id]=(cart[id]||0)+1;renderCart();document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart();document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function renderCart(){
+ const entries=Object.entries(cart).filter(([id])=>products.some(p=>p.id===id));
+ document.getElementById('cartItems').innerHTML=entries.length?entries.map(([id,n])=>{let p=products.find(x=>x.id===id);return `<div class="cartrow">${p.image?`<img class="thumb" src="${p.image}">`:'<div class="thumb"></div>'}<div><strong>${esc(p.name)}</strong><div class="hint">${money(p.price)}</div><div class="qty"><button type="button" onclick="changeQty('${id}',-1)">−</button>${n}<button type="button" onclick="changeQty('${id}',1)">+</button></div></div><strong>${money(p.price*n)}</strong></div>`}).join(''):'<div class="empty">Votre demande est vide.<br>Parcourez le catalogue et ajoutez les produits qui vous plaisent.</div>';
+ const qty=entries.reduce((s,[,n])=>s+n,0),total=entries.reduce((s,[id,n])=>s+products.find(p=>p.id===id).price*n,0);
+ document.getElementById('cartQty').textContent=qty;document.getElementById('cartTotal').textContent=money(total);
+ updateMinimum();
+ document.getElementById('cartCount').textContent=qty;
+}
+function updateMinimum(){const type=document.getElementById('customerType')?.value||'professional';const qty=Object.values(cart).reduce((a,b)=>a+b,0);const total=Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id===id)?.price||0)*n,0);const notice=document.getElementById('minimumNotice');if(!notice)return;if(type==='professional'){notice.textContent=total>=100?'Minimum professionnel de 100 € atteint.':'Minimum professionnel : 100 €. Il vous manque '+money(100-total)+'.';}else{notice.textContent=qty>=12?'Minimum particulier de 12 articles atteint.':'Minimum particulier : 12 articles. Il vous manque '+(12-qty)+' article(s).';}}\nfunction openCart(){renderCart();document.getElementById('cartOverlay').classList.add('show')}
+function closeCart(){document.getElementById('cartOverlay').classList.remove('show')}
+function toggleAdmin(){const a=document.getElementById('admin'),s=document.getElementById('store');a.classList.toggle('show');s.classList.toggle('hide');if(a.classList.contains('show'))renderAdmin();window.scrollTo(0,0)}
+document.getElementById('productForm').addEventListener('submit',async e=>{
+ e.preventDefault();const file=document.getElementById('pimage').files[0];let image=editing?products.find(p=>p.id===editing)?.image||'':'';
+ if(file)image=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});
+ const p={id:editing||('p'+Date.now()),name:document.getElementById('pname').value.trim(),cat:document.getElementById('pcat').value,price:Number(document.getElementById('pprice').value),stock:Number(document.getElementById('pstock').value||0),desc:document.getElementById('pdesc').value.trim(),image,available:document.getElementById('pavailable').checked,favorite:document.getElementById('pfavorite').checked};
+ if(editing)products=products.map(x=>x.id===editing?p:x);else products.push(p);
+ try{save()}catch(err){alert("L'image est peut-être trop volumineuse pour le stockage de test de ce navigateur. Essaie une photo plus légère.");return}
+ resetForm();renderProducts();renderAdmin();
+});
+function editProduct(id){const p=products.find(x=>x.id===id);editing=id;document.getElementById('pname').value=p.name;document.getElementById('pcat').value=p.cat;document.getElementById('pprice').value=p.price;document.getElementById('pstock').value=p.stock;document.getElementById('pdesc').value=p.desc;document.getElementById('pavailable').checked=p.available;document.getElementById('pfavorite').checked=p.favorite;document.getElementById('formTitle').textContent='Modifier un produit';document.getElementById('cancelEdit').style.display='block';window.scrollTo(0,0)}
+function deleteProduct(id){if(confirm('Supprimer ce produit ?')){products=products.filter(p=>p.id!==id);delete cart[id];save();renderProducts();renderAdmin();renderCart()}}
+function resetForm(){editing=null;document.getElementById('productForm').reset();document.getElementById('formTitle').textContent='Ajouter un produit';document.getElementById('cancelEdit').style.display='none'}
+document.getElementById('quoteForm').addEventListener('submit',e=>{e.preventDefault();const qty=Object.values(cart).reduce((a,b)=>a+b,0),total=Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id===id)?.price||0)*n,0);if(!qty){alert('Ajoutez au moins un produit à votre demande.');return}const type=document.getElementById('customerType').value;if(type==='professional'&&total<100){alert('Pour les professionnels, le minimum de commande est de 100 €.');return}if(type==='individual'&&qty<12){alert('Pour les particuliers, le minimum de commande est de 12 articles.');return}alert('La demande est prête dans cette maquette. La réception réelle des demandes sera activée après connexion de la base de données.');});
+renderProducts();renderCart();
+</script>
+</body></html>
