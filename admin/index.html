@@ -3,7 +3,14 @@
 </style></head><body>
 <div id="login" class="loginwrap"><form class="panel" id="loginForm"><div class="center"><div class="brand">NEYY LUXE</div><h2>Administration privée</h2><p class="muted">Connectez-vous pour gérer votre boutique.</p></div><label for="password">Mot de passe administrateur</label><input id="password" type="password" autocomplete="current-password" required><button class="btn full" type="submit">Se connecter</button><div id="loginError" class="msg hidden"></div></form></div>
 <div id="app" class="hidden"><header class="top"><div><div class="brand">NEYY LUXE</div><div class="muted small">Espace d'administration</div></div><button class="btn secondary" id="logout">Déconnexion</button></header><main class="shell"><div class="stats"><div class="stat"><span class="muted small">Produits</span><strong id="statProducts">0</strong></div><div class="stat"><span class="muted small">Demandes à traiter</span><strong id="statQuotes">0</strong></div><div class="stat"><span class="muted small">Commandes</span><strong id="statOrders">0</strong></div></div><div class="tabs"><button class="tab active" data-tab="products">Produits & stocks</button><button class="tab" data-tab="quotes">Demandes & devis</button><button class="tab" data-tab="orders">Commandes</button></div>
-<section id="productsTab"><div class="card"><div class="row"><div><h2 id="productFormTitle">Ajouter un produit</h2><p class="muted small">Les produits publiés apparaissent dans le catalogue public.</p></div><button class="btn secondary" id="resetProduct" type="button">Nouveau produit</button></div><form id="productForm"><input type="hidden" id="pid"><div class="formgrid"><div><label for="pname">Nom du produit</label><input id="pname" required></div><div><label for="pcat">Catégorie</label><select id="pcat" required><option value="">Choisir</option><option>Packs</option><option>Makeup</option><option>Parfum</option><option>Accessoire</option><option>Soin et crème</option><option>Bijoux</option></select></div><div><label for="pprice">Prix indicatif (€)</label><input id="pprice" type="number" min="0" step="0.01" required></div><div><label for="pstock">Stock</label><input id="pstock" type="number" min="0" step="1" value="0"></div><div class="wide"><label for="pdesc">Description</label><textarea id="pdesc" rows="3"></textarea></div><div class="wide"><label for="pimage">Photo du produit (JPG, PNG ou WEBP — 5 Mo max.)</label><input id="pimage" type="file" accept="image/jpeg,image/png,image/webp"><div id="imageStatus" class="muted small"></div></div><div><label><input id="pavailable" type="checkbox" checked style="width:auto"> Disponible</label></div><div><label><input id="pfavorite" type="checkbox" style="width:auto"> Nos préférés</label></div></div><button class="btn full" type="submit" id="saveProduct">Enregistrer le produit</button></form></div><div class="card"><h2>Catalogue et stocks</h2><div class="tablewrap"><table><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Visibilité</th><th>Actions</th></tr></thead><tbody id="productsRows"></tbody></table></div></div></section>
+<section id="productsTab"><div class="card"><div class="row"><div><h2 id="productFormTitle">Ajouter un produit</h2><p class="muted small">Les produits publiés apparaissent dans le catalogue public.</p></div><button class="btn secondary" id="resetProduct" type="button">Nouveau produit</button></div><form id="productForm"><input type="hidden" id="pid"><div class="formgrid"><div><label for="pname">Nom du produit</label><input id="pname" required></div><div><label for="pcat">Catégorie</label><select id="pcat" required><option value="">Choisir</option><option>Packs</option><option>Makeup</option><option>Parfum</option><option>Accessoire</option><option>Soin et crème</option><option>Bijoux</option></select></div><div><label for="pprice">Prix indicatif (€)</label><input id="pprice" type="number" min="0" step="0.01" required></div><div><label for="pstock">Stock</label><input id="pstock" type="number" min="0" step="1" value="0"></div><div class="wide"><label for="pdesc">Description</label><textarea id="pdesc" rows="3"></textarea></div>
+<div class="wide">
+<label for="pvariants">Variantes du produit (facultatif)</label>
+<div id="variantEditor"></div>
+<button type="button" class="btn secondary" id="addVariant" onclick="addVariantRow()">+ Ajouter une variante</button>
+<input type="hidden" id="pvariants">
+</div>
+<div class="wide"><label for="pimage">Photo du produit (JPG, PNG ou WEBP — 5 Mo max.)</label><input id="pimage" type="file" accept="image/jpeg,image/png,image/webp"><div id="imageStatus" class="muted small"></div></div><div><label><input id="pavailable" type="checkbox" checked style="width:auto"> Disponible</label></div><div><label><input id="pfavorite" type="checkbox" style="width:auto"> Nos préférés</label></div></div><button class="btn full" type="submit" id="saveProduct">Enregistrer le produit</button></form></div><div class="card"><h2>Catalogue et stocks</h2><div class="tablewrap"><table><thead><tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Visibilité</th><th>Actions</th></tr></thead><tbody id="productsRows"></tbody></table></div></div></section>
 <section id="quotesTab" class="hidden"><div class="card"><h2>Demandes de devis</h2><p class="muted small">Les demandes reçues sont enregistrées ici. Vous pouvez les faire avancer et ajouter une note interne.</p><div id="quotesList"></div></div></section>
 <section id="ordersTab" class="hidden"><div class="card"><h2>Commandes</h2><div id="ordersList"></div></div></section>
 <div id="appError" class="msg hidden"></div></main></div>
@@ -18,9 +25,58 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelect
 function renderAll(){$('statProducts').textContent=products.length;$('statQuotes').textContent=quotes.filter(q=>['new','in_progress'].includes(q.status)).length;$('statOrders').textContent=orders.length;renderProducts();renderQuotes();renderOrders()}
 function renderProducts(){$('productsRows').innerHTML=products.length?products.map(p=>`<tr><td><div class="productline">${p.image?`<img src="${p.image}" alt="">`:'<div style="width:54px;height:54px;background:var(--soft);border-radius:8px"></div>'}<div><strong>${esc(p.name)}</strong><div class="small muted">${esc(p.description||'')}</div></div></div></td><td>${esc(p.category)}</td><td>${euro(p.price)}</td><td>${p.stock}</td><td>${p.available?'En ligne':'Masqué'}</td><td><div class="actions"><button class="btn secondary" onclick="editProduct('${p.id}')">Modifier</button><button class="btn danger" onclick="deleteProduct('${p.id}')">Supprimer</button></div></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aucun produit. Ajoutez votre premier produit avec le formulaire ci-dessus.</td></tr>'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function resetForm(){$('productForm').reset();$('pid').value='';$('pstock').value=0;$('pavailable').checked=true;$('pfavorite').checked=false;imageUrl='';$('imageStatus').textContent='';$('productFormTitle').textContent='Ajouter un produit'}$('resetProduct').onclick=resetForm;
-window.editProduct=id=>{const p=products.find(x=>x.id===id);if(!p)return;$('pid').value=p.id;$('pname').value=p.name;$('pcat').value=p.category;$('pprice').value=p.price;$('pstock').value=p.stock;$('pdesc').value=p.description||'';$('pavailable').checked=!!p.available;$('pfavorite').checked=!!p.favorite;imageUrl=p.image||'';$('imageStatus').textContent=imageUrl?'Photo déjà enregistrée.':'';$('productFormTitle').textContent='Modifier le produit';window.scrollTo({top:0,behavior:'smooth'})};
-$('productForm').onsubmit=async e=>{e.preventDefault();const b=$('saveProduct');b.disabled=true;try{const file=$('pimage').files[0];if(file){const fd=new FormData();fd.append('file',file);const up=await api('/api/admin/upload',{method:'POST',body:fd});imageUrl=up.url}$('imageStatus').textContent=imageUrl?'Photo enregistrée.':'';const data={id:$('pid').value||crypto.randomUUID(),name:$('pname').value.trim(),category:$('pcat').value,price:Number($('pprice').value),stock:Number($('pstock').value),description:$('pdesc').value,image:imageUrl,available:$('pavailable').checked,favorite:$('pfavorite').checked};await api('/api/admin/products',{method:$('pid').value?'PUT':'POST',body:JSON.stringify(data)});resetForm();await boot()}catch(err){showError(err.message)}finally{b.disabled=false}};
+
+function variantKind(){
+  const c=$('pcat').value.trim().toLowerCase();
+  if(c==='makeup')return 'Teinte';
+  if(c==='parfum')return 'Format';
+  if(c==='bijoux')return 'Taille';
+  return '';
+}
+function renderVariantEditor(raw){
+  const kind=variantKind(), host=$('variantEditor'), add=$('addVariant');
+  if(!kind){
+    host.innerHTML='<p class="muted small">Cette catégorie ne nécessite pas de variantes.</p>';
+    add.style.display='none';
+    $('pvariants').value='[]';
+    return;
+  }
+  add.style.display='';
+  let rows=[];
+  try{
+    const parsed=Array.isArray(raw)?raw:JSON.parse(raw||'[]');
+    if(Array.isArray(parsed))rows=parsed;
+  }catch(_){}
+  host.innerHTML=rows.map(v=>variantRowHtml(v,kind)).join('');
+  $('pvariants').value=JSON.stringify(rows);
+}
+function variantRowHtml(v={},kind=variantKind()){
+  return `<div class="variant-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--border)">
+    <label>${kind}<input data-variant-value value="${esc(v.value||'')}" placeholder="${kind}"></label>
+    <label>Référence (facultative)<input data-variant-reference value="${esc(v.reference||'')}" placeholder="Référence"></label>
+    <label>Prix (€)<input data-variant-price type="number" min="0" step="0.01" value="${Number(v.price??$('pprice').value)||0}"></label>
+    <label>Stock (privé)<input data-variant-stock type="number" min="0" step="1" value="${Math.max(0,Number(v.stock)||0)}"></label>
+    <button type="button" class="btn danger" onclick="this.parentElement.remove()">Supprimer cette variante</button>
+  </div>`;
+}
+function addVariantRow(){
+  if(!variantKind())return;
+  $('variantEditor').insertAdjacentHTML('beforeend',variantRowHtml());
+}
+function readVariants(){
+  if(!variantKind())return [];
+  return [...$('variantEditor').querySelectorAll('.variant-row')].map(row=>({
+    value:row.querySelector('[data-variant-value]').value.trim(),
+    reference:row.querySelector('[data-variant-reference]').value.trim(),
+    price:Number(row.querySelector('[data-variant-price]').value)||0,
+    stock:Math.max(0,Math.floor(Number(row.querySelector('[data-variant-stock]').value)||0))
+  })).filter(v=>v.value);
+}
+$('pcat').addEventListener('change',()=>renderVariantEditor('[]'));
+
+function resetForm(){$('productForm').reset();$('pid').value='';$('pstock').value=0;$('pavailable').checked=true;$('pfavorite').checked=false;imageUrl='';$('imageStatus').textContent='';$('productFormTitle').textContent='Ajouter un produit';renderVariantEditor('[]')}$('resetProduct').onclick=resetForm;
+window.editProduct=id=>{const p=products.find(x=>x.id===id);if(!p)return;$('pid').value=p.id;$('pname').value=p.name;$('pcat').value=p.category;$('pprice').value=p.price;$('pstock').value=p.stock;$('pdesc').value=p.description||'';renderVariantEditor(p.variants||'[]');$('pavailable').checked=!!p.available;$('pfavorite').checked=!!p.favorite;imageUrl=p.image||'';$('imageStatus').textContent=imageUrl?'Photo déjà enregistrée.':'';$('productFormTitle').textContent='Modifier le produit';window.scrollTo({top:0,behavior:'smooth'})};
+$('productForm').onsubmit=async e=>{e.preventDefault();const b=$('saveProduct');b.disabled=true;try{const file=$('pimage').files[0];if(file){const fd=new FormData();fd.append('file',file);const up=await api('/api/admin/upload',{method:'POST',body:fd});imageUrl=up.url}$('imageStatus').textContent=imageUrl?'Photo enregistrée.':'';const data={id:$('pid').value||crypto.randomUUID(),name:$('pname').value.trim(),category:$('pcat').value,price:Number($('pprice').value),stock:Number($('pstock').value),description:$('pdesc').value,variants:JSON.stringify(readVariants()),image:imageUrl,available:$('pavailable').checked,favorite:$('pfavorite').checked};await api('/api/admin/products',{method:$('pid').value?'PUT':'POST',body:JSON.stringify(data)});resetForm();await boot()}catch(err){showError(err.message)}finally{b.disabled=false}};
 window.deleteProduct=async id=>{if(!confirm('Supprimer ce produit ?'))return;try{await api('/api/admin/products',{method:'DELETE',body:JSON.stringify({id})});await boot()}catch(e){showError(e.message)}};
 const statusLabel={new:'Nouvelle',in_progress:'En cours',quote_sent:'Devis envoyé',accepted:'Acceptée',rejected:'Refusée',ordered:'Convertie en commande'};
 function renderQuotes(){$('quotesList').innerHTML=quotes.length?quotes.map(q=>`<article class="card"><div class="row"><div><strong>${esc(q.firstname)}</strong> <span class="pill">${statusLabel[q.status]||q.status}</span><div class="muted small">${new Date(q.created_at.replace(' ','T')+'Z').toLocaleString('fr-FR')} · ${esc(q.snapchat||'Aucun Snapchat')}</div></div><strong>${euro(q.indicative_total)}</strong></div><div class="quoteitems">${q.items.map(i=>`${esc(i.name)} × ${i.quantity} — ${euro(i.line_total)}`).join('<br>')}</div><p>${esc(q.message||'')}</p><label>Statut</label><select id="status-${q.id}">${Object.entries(statusLabel).map(([v,l])=>`<option value="${v}" ${v===q.status?'selected':''}>${l}</option>`).join('')}</select><label>Note interne</label><textarea id="note-${q.id}" rows="2">${esc(q.admin_note||'')}</textarea><div class="actions" style="margin-top:10px"><button class="btn" onclick="saveQuote('${q.id}')">Enregistrer</button>${q.status!=='ordered'?`<button class="btn secondary" onclick="makeOrder('${q.id}')">Créer une commande</button>`:''}</div></article>`).join(''):'<div class="empty">Aucune demande reçue pour le moment.</div>'}

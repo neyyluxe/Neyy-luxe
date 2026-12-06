@@ -16,10 +16,75 @@ function toast(t){const x=document.getElementById('toast');x.textContent=t;x.cla
 function buildNav(){document.getElementById('categoryNav').innerHTML=CATEGORIES.map(c=>`<button class="${c===category?'active':''}" onclick="setCategory('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('')}
 async function loadProducts(){try{const r=await fetch('/api/products',{cache:'no-store'});if(!r.ok)throw 0;products=await r.json()}catch(e){try{const r=await fetch('./data/products.json',{cache:'no-store'});const d=await r.json();products=Array.isArray(d)?d:(d.items||[])}catch(_){products=[]}}renderProducts();renderCart()}
 function setCategory(c){category=c;document.getElementById('listingTitle').textContent=c;buildNav();renderProducts()}function toggleAvailable(){onlyAvailable=!onlyAvailable;document.getElementById('available').classList.toggle('active',onlyAvailable);renderProducts()}function toggleFavorites(){onlyFavorites=!onlyFavorites;document.getElementById('favorites').classList.toggle('active',onlyFavorites);renderProducts()}
-function renderProducts(){const q=document.getElementById('search').value.toLowerCase();const list=products.filter(p=>(category===CATEGORIES[0]||p.category===category)&&(!onlyAvailable||p.available)&&(!onlyFavorites||p.favorite)&&(`${p.name} ${p.description||''} ${p.category}`).toLowerCase().includes(q));document.getElementById('productCount').textContent=list.length+' produit(s)';document.getElementById('products').innerHTML=list.length?list.map(p=>`<article class="product"><div class="photo">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'<span class="placeholder">PHOTO PRODUIT</span>'}</div><div class="pbody"><p class="pname">${esc(p.name)}</p><div class="desc">${esc(p.description||p.category)}</div><div class="subtle">${p.available?'Disponible':'Indisponible'}</div><div class="price">${money(p.price)}</div><button class="btn" ${!p.available?'disabled':''} onclick="addToCart('${esc(p.id)}')">＋ Ajouter à ma demande</button></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">Aucun produit pour le moment.<br>Les produits que tu ajouteras dans ton administration apparaîtront ici.</div>'}
-function persistCart(){localStorage.setItem('neyy_cart',JSON.stringify(cart))}function addToCart(id){cart[id]=(cart[id]||0)+1;persistCart();renderCart();toast('Produit ajouté à votre demande.')}function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];persistCart();renderCart()}
-function cartEntries(){return Object.entries(cart).filter(([id])=>products.some(p=>p.id===id))}function renderCart(){const entries=cartEntries();document.getElementById('cartItems').innerHTML=entries.length?entries.map(([id,n])=>{const p=products.find(x=>x.id===id);return `<div class="cartrow">${p.image?`<img class="thumb" src="${esc(p.image)}" alt="">`:'<div class="thumb"></div>'}<div><strong>${esc(p.name)}</strong><div class="hint">${money(p.price)}</div><div class="qty"><button type="button" onclick="changeQty('${esc(id)}',-1)">−</button>${n}<button type="button" onclick="changeQty('${esc(id)}',1)">+</button></div></div><strong>${money(p.price*n)}</strong></div>`}).join(''):'<div class="empty">Votre demande est vide.<br>Parcourez le catalogue et ajoutez les produits qui vous plaisent.</div>';const qty=entries.reduce((s,[,n])=>s+n,0),total=entries.reduce((s,[id,n])=>s+Number(products.find(p=>p.id===id).price||0)*n,0);document.getElementById('cartQty').textContent=qty;document.getElementById('cartTotal').textContent=money(total);document.getElementById('cartCount').textContent=qty}
+
+function variantLabel(p){
+  const c=String(p.category||'').trim().toLowerCase();
+  if(c==='makeup')return 'Choisissez votre teinte';
+  if(c==='parfum')return 'Choisissez votre format';
+  if(c==='bijoux')return 'Choisissez votre taille';
+  return '';
+}
+function getCartProduct(key){
+  const parts=key.split('::');
+  const p=products.find(x=>x.id===parts[0]);
+  if(!p)return null;
+  const value=parts.length>1?decodeURIComponent(parts.slice(1).join('::')):'';
+  const variant=(p.variants||[]).find(v=>v.value===value);
+  return {p,value,variant,key};
+}
+function renderProducts(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const list=products.filter(p=>(category===CATEGORIES[0]||p.category===category)&&(!onlyAvailable||p.available)&&(!onlyFavorites||p.favorite)&&(`${p.name} ${p.description||''} ${p.category}`).toLowerCase().includes(q));
+  document.getElementById('productCount').textContent=list.length+' produit(s)';
+  document.getElementById('products').innerHTML=list.length?list.map(p=>{
+    const variants=Array.isArray(p.variants)?p.variants:[];
+    const label=variantLabel(p);
+    const hasVariants=label&&variants.length;
+    return `<article class="product"><div class="photo">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'<span class="placeholder">PHOTO PRODUIT</span>'}</div><div class="pbody"><p class="pname">${esc(p.name)}</p><div class="desc">${esc(p.description||p.category)}</div><div class="subtle">${p.available?'Disponible':'Indisponible'}</div><div class="price">${money(p.price)}</div>${hasVariants?`<label for="variant-${esc(p.id)}">${label}</label><select id="variant-${esc(p.id)}"><option value="">Sélectionner</option>${variants.map(v=>`<option value="${esc(v.value)}">${esc(v.value)} — ${money(v.price||p.price)}</option>`).join('')}</select>`:''}<button class="btn" ${!p.available?'disabled':''} onclick="addToCart('${esc(p.id)}')">+ Ajouter à ma demande</button></div></article>`;
+  }).join(''):'<div class="empty" style="grid-column:1/-1">Aucun produit pour le moment.<br>Les produits que tu ajouteras dans ton administration apparaîtront ici.</div>';
+}
+function persistCart(){localStorage.setItem('neyy_cart',JSON.stringify(cart))}
+function addToCart(id){
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+  const variants=Array.isArray(p.variants)?p.variants:[];
+  const label=variantLabel(p);
+  let value='';
+  if(label&&variants.length){
+    const select=document.getElementById('variant-'+id);
+    value=select?select.value:'';
+    if(!value){toast('Veuillez choisir une variante.');return}
+  }
+  const key=id+(value?'::'+encodeURIComponent(value):'');
+  cart[key]=(cart[key]||0)+1;
+  persistCart();renderCart();toast('Produit ajouté à votre demande.');
+}
+function changeQty(key,d){
+  cart[key]=(cart[key]||0)+d;
+  if(cart[key]<=0)delete cart[key];
+  persistCart();renderCart();
+}
+function cartEntries(){
+  return Object.entries(cart).filter(([key])=>getCartProduct(key));
+}
+function renderCart(){
+  const entries=cartEntries();
+  document.getElementById('cartItems').innerHTML=entries.length?entries.map(([key,n])=>{
+    const item=getCartProduct(key),p=item.p;
+    const price=item.variant?Number(item.variant.price||p.price):Number(p.price||0);
+    return `<div class="cartrow">${p.image?`<img class="thumb" src="${esc(p.image)}" alt="">`:'<div class="thumb"></div>'}<div><strong>${esc(p.name)}</strong>${item.value?`<div class="hint">Variante : ${esc(item.value)}</div>`:''}<div class="hint">${money(price)}</div><div class="qty"><button type="button" onclick="changeQty('${esc(key)}',-1)">−</button>${n}<button type="button" onclick="changeQty('${esc(key)}',1)">+</button></div></div><strong>${money(price*n)}</strong></div>`;
+  }).join(''):'<div class="empty">Votre demande est vide.<br>Parcourez le catalogue et ajoutez les produits qui vous plaisent.</div>';
+  const qty=entries.reduce((sum,[,n])=>sum+n,0);
+  const total=entries.reduce((sum,[key,n])=>{
+    const item=getCartProduct(key),price=item.variant?Number(item.variant.price||item.p.price):Number(item.p.price||0);
+    return sum+price*n;
+  },0);
+  document.getElementById('cartQty').textContent=qty;
+  document.getElementById('cartTotal').textContent=money(total);
+  document.getElementById('cartCount').textContent=qty;
+}
+
 function openCart(){renderCart();document.getElementById('cartOverlay').classList.add('show')}function closeCart(){document.getElementById('cartOverlay').classList.remove('show')}
-document.getElementById('quoteForm').addEventListener('submit',async e=>{e.preventDefault();const entries=cartEntries();if(!entries.length){toast('Ajoutez au moins un produit à votre demande.');return}const payload={firstname:document.getElementById('firstname').value.trim(),snapchat:document.getElementById('snap').value.trim(),message:document.getElementById('message').value.trim(),items:entries.map(([id,quantity])=>{const p=products.find(x=>x.id===id);return {product_id:id,name:p.name,quantity,unit_price:Number(p.price||0)}})};const b=e.submitter;b.disabled=true;b.textContent='Envoi en cours…';try{const r=await fetch('/api/quotes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const out=await r.json();if(!r.ok||!out.success)throw new Error(out.error||'Envoi impossible');toast('Votre demande a bien été envoyée. Merci !');cart={};persistCart();e.target.reset();renderCart();closeCart()}catch(err){toast(err.message==='Failed to fetch'?'Le service de demandes n’est pas encore connecté. Réessayez plus tard.':err.message||'La demande n’a pas pu être envoyée.')}finally{b.disabled=false;b.textContent='Envoyer ma demande'}});
+document.getElementById('quoteForm').addEventListener('submit',async e=>{e.preventDefault();const entries=cartEntries();if(!entries.length){toast('Ajoutez au moins un produit à votre demande.');return}const payload={firstname:document.getElementById('firstname').value.trim(),snapchat:document.getElementById('snap').value.trim(),message:document.getElementById('message').value.trim(),items:entries.map(([key,quantity])=>{const item=getCartProduct(key),p=item.p;return {product_id:p.id,variant_value:item.value,quantity}})};const b=e.submitter;b.disabled=true;b.textContent='Envoi en cours…';try{const r=await fetch('/api/quotes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const out=await r.json();if(!r.ok||!out.success)throw new Error(out.error||'Envoi impossible');toast('Votre demande a bien été envoyée. Merci !');cart={};persistCart();e.target.reset();renderCart();closeCart()}catch(err){toast(err.message==='Failed to fetch'?'Le service de demandes n’est pas encore connecté. Réessayez plus tard.':err.message||'La demande n’a pas pu être envoyée.')}finally{b.disabled=false;b.textContent='Envoyer ma demande'}});
 buildNav();renderCart();loadProducts();
 </script></body></html>
