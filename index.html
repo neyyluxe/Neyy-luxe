@@ -34,7 +34,7 @@ function getCartProduct(key){
 }
 function renderProducts(){
   const q=document.getElementById('search').value.toLowerCase();
-  const list=products.filter(p=>(category===CATEGORIES[0]||p.category===category)&&(!onlyAvailable||p.available)&&(!onlyFavorites||p.favorite)&&(`${p.name} ${p.description||''} ${p.category}`).toLowerCase().includes(q));
+  const list=products.filter(category===CATEGORIES[0]||normalizeCategory(p.category)===normalizeCategory(category))&&(!onlyAvailable||p.available)&&(!onlyFavorites||p.favorite)&&(`${p.name} ${p.description||''} ${p.category}`).toLowerCase().includes(q));
   document.getElementById('productCount').textContent=list.length+' produit(s)';
   document.getElementById('products').innerHTML=list.length?list.map(p=>{
     const variants=Array.isArray(p.variants)?p.variants:[];
