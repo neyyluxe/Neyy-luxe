@@ -30,11 +30,6 @@ function normalizeCategory(value){
   if(c==='accessoires') return 'accessoire';
   return c;
 }
-function normalizeCategory(value){
-  const c=String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  if(c==='soins et cremes') return 'soin et creme';
-  return c;
-}
 function getCartProduct(key){
   const parts=key.split('::');
   const p=products.find(x=>x.id===parts[0]);
